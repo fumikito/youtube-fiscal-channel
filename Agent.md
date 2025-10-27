@@ -62,6 +62,7 @@ https://www.googleapis.com/auth/youtube
 
 ### 📁 ディレクトリ構成
 
+```
 yt-fiscal-playlists/
 ├─ .env
 ├─ credentials.json
@@ -74,6 +75,7 @@ yt-fiscal-playlists/
 │  ├─ batch.js
 │  └─ utils.js
 └─ README.md
+```
 
 ---
 
@@ -81,16 +83,20 @@ yt-fiscal-playlists/
 
 **`.env`**
 
+```
 CHANNEL_ID=UCxxxxxxxxxxxx
 FISCAL_START_MONTH=4
 PLAYLIST_NAME_TEMPLATE=ミニバス {year}
 PLAYLIST_PRIVACY_STATUS=unlisted
+```
 
 **`.gitignore`**
 
+```
 token.json
 credentials.json
 .env
+```
 
 ---
 
@@ -174,70 +180,69 @@ credentials.json
        "redirect_uris": ["http://localhost:3000/oauth2callback"]
      }
    }
+   ```
+
 ---
 
 
-2. Node.js CLI で認証を実行
-	1.	.env を設定
+### 2. Node.js CLI で認証を実行
 
-CHANNEL_ID=UCxxxxxxxxxxxx
-FISCAL_START_MONTH=4
-PLAYLIST_NAME_TEMPLATE=ミニバス {year}
-PLAYLIST_PRIVACY_STATUS=unlisted
+1. `.env` を設定
+   ```
+   CHANNEL_ID=UCxxxxxxxxxxxx
+   FISCAL_START_MONTH=4
+   PLAYLIST_NAME_TEMPLATE=ミニバス {year}
+   PLAYLIST_PRIVACY_STATUS=unlisted
+   ```
+2. 依存をインストール
+   ```bash
+   npm install googleapis dotenv
+   ```
+3. 初回認証を実行
+   ```bash
+   node index.js auth
+   ```
+   → ブラウザが開き、Google アカウント選択画面が表示されるので
+   Googleアカウント でログインし、YouTubeアクセスを許可します。
+4. 認証成功後、token.json が生成されます。
+   以降はこのトークンを再利用するため、再認可は不要です。
 
+---
 
-	2.	依存をインストール
+### 3. バッチ処理を実行
 
-npm install googleapis dotenv
-
-
-	3.	初回認証を実行
-
-node index.js auth
-
-→ ブラウザが開き、Google アカウント選択画面が表示されるので
-Googleアカウント でログインし、YouTubeアクセスを許可します。
-
-	4.	認証成功後、token.json が生成されます。
-以降はこのトークンを再利用するため、再認可は不要です。
-
-⸻
-
-3. バッチ処理を実行
-	•	全動画を年度別に分類：
-
-node index.js backfill
-
-
-	•	ドライラン（実際の登録なしで確認）：
-
-node index.js backfill --dry-run
-
-
-	•	直近N件だけ同期：
-
-node index.js sync 50
+- 全動画を年度別に分類：
+  ```bash
+  node index.js backfill
+  ```
+- ドライラン（実際の登録なしで確認）：
+  ```bash
+  node index.js backfill --dry-run
+  ``
+- 直近N件だけ同期：
+  ```bash
+  node index.js sync 50
+  ```
 
 
+---
 
-⸻
+### 4. 注意事項
+- token.json と credentials.json は必ず .gitignore に追加してください。
+- トークンが漏洩した場合、そのアカウントのYouTube操作権限が奪われます。
+- 認証に使用するのはGCPで作成したOAuthクライアント（特定のドメイン）、ただし ログインは YouTubeにアクセス権のあるアカウント（`example@gmail.com`）で行います。
+  → この組み合わせにより、チャンネル操作権限が委譲されます。
 
-4. 注意事項
-	•	token.json と credentials.json は必ず .gitignore に追加してください。
-	•	トークンが漏洩した場合、そのアカウントのYouTube操作権限が奪われます。
-	•	認証に使用するのは hametuha.co.jp の GCP で作成したOAuthクライアント、
-ただし ログインは 23guy23@gmail.com で行います。
-→ この組み合わせにより、hametuha.co.jp のアプリに、
-23guy23 のチャンネル操作権限が委譲されます。
+---
 
-⸻
+### 5. トラブルシューティング
 
-5. トラブルシューティング
+| 症状 | 原因 | 対応 |
+| ---- | ---- | ---- |
+| ブラウザで「権限がありません」 | YouTube Data API v3 が有効化されていない | GCPのAPI設定を確認 |
+| 認可画面にスコープが出ない | scope 設定が https://www.googleapis.com/auth/youtube になっていない | スクリプトの認証範囲を修正 |
+| invalid_grant エラー | トークン破損または再認可が必要 | token.json を削除して再実行 |
 
-症状	原因	対応
-ブラウザで「権限がありません」	YouTube Data API v3 が有効化されていない	GCPのAPI設定を確認
-認可画面にスコープが出ない	scope 設定が https://www.googleapis.com/auth/youtube になっていない	スクリプトの認証範囲を修正
-invalid_grant エラー	トークン破損または再認可が必要	token.json を削除して再実行
-
+---
 
 © 2025 [hametuha.co.jp](https://hametuha.co.jp)

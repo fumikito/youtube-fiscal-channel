@@ -139,4 +139,4 @@ MIT
 
 ## 作者
 
-Fumiki Takahashi <23guy23@gmail.com>
+Fumiki Takahashi <info@takahashifumiki.com>
