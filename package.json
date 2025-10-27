@@ -1,0 +1,31 @@
+{
+  "name": "youtube-fiscal-channel",
+  "version": "1.0.0",
+  "description": "YouTube動画を年度別再生リストに自動振り分けするCLIツール",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "auth": "node index.js auth",
+    "backfill": "node index.js backfill",
+    "sync": "node index.js sync",
+    "test": "node index.js test"
+  },
+  "keywords": [
+    "youtube",
+    "playlist",
+    "automation"
+  ],
+  "author": "Fumiki Takahashi <23guy23@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "googleapis": "^144.0.0",
+    "dotenv": "^16.4.7",
+    "open": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "volta": {
+    "node": "20.19.5"
+  }
+}
