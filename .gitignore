@@ -1,0 +1,7 @@
+credentials.json
+token.json
+.env
+node_modules/
+.claude/settings.local.json
+playlist.json
+execution.log
