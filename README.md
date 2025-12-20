@@ -1,6 +1,8 @@
 # YouTube 年度別再生リスト自動振り分けツール
 
 YouTube チャンネル内の動画を年度（例：ミニバス2021, ミニバス2022 …）で整理し、それぞれ専用の再生リストを作成・更新するための CLI ツール。
+子供が所属するミニバスクラブの動画（限定公開なのでフィルタリングできない）を分類するために作りました。ミニバス以外でもご利用いただけます。
+専門的知識がない方はこのページを生成AIに読み込ませて、「どうやってやったらいいの？」と質問してみてください。
 
 ## 必要要件
 
@@ -60,25 +62,72 @@ node index.js test
 
 チャンネル情報と直近5件の動画情報を表示します。認証とAPIアクセスが正常に動作しているか確認できます。
 
-### 全動画を年度別に振り分け（未実装）
+### プレイリスト検証
 
 ```bash
-npm run backfill
-# または
-node index.js backfill
+node index.js verify-playlists
 ```
 
-### ドライラン実行（未実装）
+`playlist.json` に登録されたプレイリストIDがYouTube上に存在するか確認します。
+
+### 振り分け状況の確認
 
 ```bash
-node index.js backfill --dry-run
+node index.js check [件数] [オフセット]
+# 例: 直近50件を確認
+node index.js check 50
+# 例: 100件目から50件を確認
+node index.js check 50 100
 ```
 
-### 直近N件を同期（未実装）
+動画が年度別プレイリストに振り分け済みかどうかを確認します（実際の追加は行いません）。
+
+### 全動画を年度別に振り分け
 
 ```bash
-node index.js sync 50
+node index.js backfill [件数] [オフセット]
+# 例: 150件を処理
+node index.js backfill 150
+# 例: 100件目から150件を処理
+node index.js backfill 150 100
 ```
+
+### ドライラン実行
+
+```bash
+node index.js backfill 150 --dry-run
+```
+
+実際の追加は行わず、処理内容をプレビューします。
+
+## APIクオータについて
+
+YouTube Data API v3 には1日あたり10,000ユニットのクオータ制限があります。
+
+| 操作 | 消費ユニット |
+|------|-------------|
+| playlistItems.list | 1 |
+| playlistItems.insert | 50 |
+| playlists.list | 1 |
+
+`playlistItems.insert` が50ユニット消費するため、**1日あたり150件程度**の処理が安全な上限です。
+
+- クオータはGoogle Cloudの**プロジェクト単位**で計算されます
+- リセット時刻: UTC 0:00（日本時間 9:00）
+- 超過すると `quotaExceeded` エラーが発生します
+
+### 日次バッチ処理
+
+`execution.log` に実行履歴を記録し、毎日150件ずつ処理を進めることを推奨します。
+
+```
+Total Videos: 1521
+
+Time    Done    Error
+2025-12-20 21:35:00+09:00  155  1
+```
+
+Claude Codeを使用している場合は、カスタムコマンド `/backfill-daily` で自動的に続きから実行できます。
 
 ## ファイル構成
 
@@ -88,14 +137,14 @@ youtube-fiscal-channel/
 ├── .env.example            # 環境変数のテンプレート
 ├── credentials.json        # OAuth認証情報（gitignore）
 ├── token.json              # 認証トークン（gitignore）
+├── playlist.json           # 年度→プレイリストIDのマッピング（gitignore）
+├── execution.log           # 実行履歴（gitignore）
 ├── package.json
 ├── index.js                # CLIエントリーポイント
 ├── lib/
 │   ├── auth.js            # OAuth認証とトークン管理
 │   ├── youtube.js         # YouTube API ラッパー
-│   ├── playlist.js        # 再生リスト管理（未実装）
-│   ├── batch.js           # バッチ処理（未実装）
-│   └── utils.js           # ユーティリティ（未実装）
+│   └── utils.js           # ユーティリティ（年度計算など）
 └── README.md
 ```
 
@@ -128,10 +177,11 @@ npm run auth
 - [x] API 疎通確認
 - [x] チャンネル情報取得
 - [x] 動画一覧取得
-- [ ] 年度判定ロジック
-- [ ] 再生リスト管理
-- [ ] バッチ処理
-- [ ] ドライラン対応
+- [x] 年度判定ロジック
+- [x] 再生リスト管理
+- [x] バッチ処理（backfill）
+- [x] ドライラン対応
+- [x] オフセット・件数指定
 
 ## ライセンス
 
